@@ -1,6 +1,53 @@
+//  ============================================================================
+//  Program: Board Games Suite (Unified Menu)
+//  Course : CS213 Object Oriented Programming (Year 2026-2027)
+//  Faculty: Faculty of Computing and Artificial Intelligence, Cairo University
+//  Instructor: Dr. Mohammad El-Ramly
+//  Assignment 3
+//            =========================================================
+//                              Team Members
+//  ----------------------------------------------------------------------------
+//       1. Name : [Ali Sayed Khamis El-Sayed] | ID : [20250399] | Section : [Lab 6] |
+//       Games   : 1 (SUS), 2 (Four-in-a-row)
+//
+//       2. Name : [Mohamed Salah Mohamed Ashour] | ID : [20250569] | Section : [Lab 6] |
+//       Games   : 3 (5x5 Tic-Tac-Toe), 4 (Word Tic-Tac-Toe)
+//
+//       3. Name : [Adham Ahmed Mahfouz Mostafa] | ID : [20251038] | Section : [Lab 6] |
+//       Games   : 5 (Misere Tic-Tac-Toe), 6 (Diamond Tic-Tac-Toe)
+//
+//       4. Name : [Abdullah Medhat Zakaria Hassan] | ID : [20251248] | Section : [Lab 6] |
+//       Games   : 7 (4x4 Tic-Tac-Toe), 8 (Pyramid Tic-Tac-Toe)
+//
+//       Group Games : [ write the 3 games you chose from 9 - 13 ]
+//
+//       Repository link : https://github.com/abdalahmedhat31-art/oop-board-games
+//       Video link      : [ YouTube link ]
+//  ----------------------------------------------------------------------------
+//            =========================================================
+//
+//  HOW TO USE THIS FILE
+//  --------------------
+//  1. Every game has ONE function in the "Games section" below.
+//     Right now each function is an empty placeholder.
+//  2. Each teammate takes his game's old main code (the part that builds the
+//     board / UI / players and runs the GameEngine) and pastes it inside his
+//     function body, at the place marked  >>> PASTE YOUR GAME CODE HERE <<<
+//  3. Each teammate adds his own #include lines (his game .h files) in the
+//     "Games includes" block just below.
+//  4. Do NOT touch BoardGame_Framework.h.
+//  ============================================================================
+
+
+// ---------------------------------------------------------------------------
+//  Games includes  (each teammate adds his headers here)
+// ---------------------------------------------------------------------------
+
 #include <iostream>
+
 #include "BoardGame_Framework.h"
 #include "Memory.h"
+#include "Misere.h"
 #include "Infinity.h"
 
 void play_Memory_Tic_Tac_Toe() {
@@ -12,6 +59,15 @@ void play_Memory_Tic_Tac_Toe() {
     game.run();
 }
 
+void play_Misere()
+{
+    auto ui = std::make_shared<MisereConsoleUI>();
+    auto board = std::make_shared<MisereBoard>();
+    auto players = ui->setup_players();
+
+    bgf::GameEngine<char> game(board, players, ui);
+    game.run();
+}
 
 void play_Infinity()
 {
@@ -29,7 +85,8 @@ int main() {
             << "   FCAI Board Games Menu\n"
             << "==============================\n"
             << "1. Memory Tic-Tac-Toe\n"
-            << "2. Infinity Tic-Tac-Toe\n"
+            << "2. Misere Tic-Tac-Toe\n"
+            << "3. Infinity Tic-Tac-Toe\n"
             << "0. Exit\n"
             << "Choose a game: ";
 
@@ -49,6 +106,9 @@ int main() {
             play_Memory_Tic_Tac_Toe();
             break;
         case 2:
+            play_Misere();
+            break;
+        case 3:
             play_Infinity();
             break;
         default:
