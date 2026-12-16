@@ -1,9 +1,5 @@
-//
-// Created by Adham on 12/7/2026.
-//
-
-#ifndef ASSIGN_3_MISÈRE_H
-#define ASSIGN_3_MISÈRE_H
+#ifndef ASSIGN_3_MISERE_H
+#define ASSIGN_3_MISERE_H
 
 
 #include "BoardGame_Framework.h" // Your bgf header
@@ -56,4 +52,4 @@ public:
 };
 
 
-#endif // ASSIGN_3_MISÈRE_H
+#endif // ASSIGN_3_MISERE_H

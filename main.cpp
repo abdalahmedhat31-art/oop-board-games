@@ -44,11 +44,13 @@
 // ---------------------------------------------------------------------------
 
 #include <iostream>
-
 #include "BoardGame_Framework.h"
 #include "Memory.h"
 #include "Misere.h"
 #include "Infinity.h"
+#include "Diamond.h"
+#include "Four_Game.h"
+#include "Pyramid_Game.h"
 
 void play_Memory_Tic_Tac_Toe() {
     auto ui = std::make_shared<MemoryConsoleUI>();
@@ -79,6 +81,33 @@ void play_Infinity()
     game.run();
 }
 
+void play_Diamond()
+{
+    auto ui = std::make_shared<DiamondConsoleUI>();
+    auto board = std::make_shared<DiamondBoard>();
+    auto players = ui->setup_players();
+
+    bgf::GameEngine<char> game(board, players, ui);
+    game.run();
+}
+
+void play_four() {
+    auto ui = std::make_shared<FourUI>();
+    auto board = std::make_shared<FourBoard>();
+    auto players = ui->setup_players();
+
+    bgf::GameEngine<char> game(board, players, ui);
+    game.run();
+}
+
+void play_pyramid() {
+    auto ui = std::make_shared<PyramidUI>();
+    auto board = std::make_shared<PyramidBoard>();
+    auto players = ui->setup_players();
+
+    bgf::GameEngine<char> game(board, players, ui);
+    game.run();
+}
 int main() {
     while (true) {
         std::cout << "\n==============================\n"
@@ -87,6 +116,9 @@ int main() {
             << "1. Memory Tic-Tac-Toe\n"
             << "2. Misere Tic-Tac-Toe\n"
             << "3. Infinity Tic-Tac-Toe\n"
+            << "4. Diamond Tic-Tac-Toe\n"
+            << "5. 4 x 4 Tic-Tac-Toe\n"
+            << "6. Pyramid Tic-Tac-Toe\n"
             << "0. Exit\n"
             << "Choose a game: ";
 
@@ -110,6 +142,15 @@ int main() {
             break;
         case 3:
             play_Infinity();
+            break;
+        case 4:
+            play_Diamond();
+            break;
+        case 5:
+            play_four();
+            break;
+        case 6:
+            play_pyramid();
             break;
         default:
             std::cout << "Invalid choice. Try again.\n";
