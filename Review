@@ -1,0 +1,82 @@
+
+1. Compilation error: undefined member "columns"
+Where: FiveByFiveBoard::get_valid_moves() and WordBoard::get_valid_moves().
+Issue: Both loops use "j < columns", but the framework class bgf::Board only defines "cols" (and get_cols()). Since modifying BoardGame_Framework.h is forbidden, this code will fail to compile.
+Improvement: Replace "columns" with "cols" or "get_cols()" in all loops and bounds checks in both board classes.
+
+
+2. Misleading "Smart AI" option in 5x5 Tic-Tac-Toe
+Where: FiveByFiveConsoleUI::setup_players().
+Issue: Both PlayerType::RANDOM and PlayerType::AI create a bgf::RandomPlayer<char>. Choosing "Smart AI" actually gives a random opponent, and no FiveByFiveMinimaxPlayer class is implemented even though clone() and undo_move() are already implemented.
+Improvement: Implement a Minimax AI player for the 5x5 board, or rename the AI option to "Random Computer" so the menu matches the real behavior.
+
+
+3. Missing turn and symbol validation in FiveByFiveBoard::update_board()
+Where: FiveByFiveBoard::update_board().
+Issue: The function checks bounds, blank cells, and the 24-move limit, but does not verify that the symbol in the move is valid ('X' or 'O') or matches whose turn it is (n_moves % 2). A malformed Move object or a custom UI/AI bug can place the wrong symbol.
+Improvement: Add a defensive check such as:
+char expected = (n_moves % 2 == 0) ? 'X' : 'O';
+if (sym != expected) return false;
+
+
+4. Critical win attribution bug in WordBoard::is_win()
+Where: WordBoard::is_win() and WordBoard::is_draw().
+Issue: The player parameter is ignored (commented out), and is_win() returns true whenever any valid three-letter word exists anywhere on the board. GameEngine::submit_move() will declare the active player the winner even if the word was already present or was formed by the opponent's letters.
+Improvement: Verify that the newly placed letter (the active player's move) is part of the winning word, or clearly document that any completed word immediately ends the game and awards the active player the win.
+
+
+5. Word detection checks only one direction
+Where: WordBoard::is_win().
+Issue: The function checks rows left-to-right, columns top-to-bottom, main diagonal top-left to bottom-right, and anti-diagonal top-right to bottom-left. It never checks the reversed directions (right-to-left, bottom-to-top, or opposite diagonals). If rules allow words in any direction, valid reversed words are missed.
+Improvement: Check both forward and reverse directions for every row, column, and diagonal, or explicitly document that only the one-direction rule is supported.
+
+
+6. Player symbol mismatch in Word Tic-Tac-Toe
+Where: WordConsoleUI::setup_players() and WordBoard::update_board().
+Issue: Players are created with symbols '1' and '2', but the actual board pieces placed in moves are letters 'A' to 'Z'. Player::get_symbol() therefore does not represent the piece being placed, while update_board() requires isalpha(sym). This creates inconsistency in UI output and generic framework logic.
+Improvement: Use neutral identifiers for player symbols and clearly document that the board pieces are letters carried in Move<char>, or keep player symbols consistent with the board validation rules.
+
+
+7. Redundant repeated board scans in 5x5 Tic-Tac-Toe
+Where: FiveByFiveBoard::is_win(), is_lose(), and is_draw().
+Issue: Each of these functions calls count_three_in_a_row() twice (once for the player and once for the opponent). GameEngine::submit_move() calls is_win(), then is_lose(), then is_draw(), so the board can be scanned up to six times for a single move.
+Improvement: Compute both counts once (for example, a private helper returning a pair of scores) and reuse them in is_win(), is_lose(), and is_draw().
+
+
+8. Hardcoded dimensions and magic numbers in 5x5 Tic-Tac-Toe
+Where: FiveByFiveBoard (update_board, count_three_in_a_row, is_win, is_lose, is_draw, get_valid_moves).
+Issue: The code repeatedly uses literal numbers such as 5, 24, 25, and 2 instead of the framework's rows/cols or named constants, which makes the code harder to read and maintain.
+Improvement: Use named constants or framework members, for example:
+static constexpr int BOARD_SIZE = 5;
+static constexpr int MAX_MOVES = BOARD_SIZE * BOARD_SIZE - 1;
+
+
+9. Inefficient get_valid_moves() in WordBoard
+Where: WordBoard::get_valid_moves().
+Issue: The symbol parameter is ignored, and for every empty cell the function generates all 26 letters ('A' to 'Z'). On an empty 3x3 board this produces 234 moves. This creates unnecessary overhead for RandomPlayer and would severely slow down any future Minimax AI.
+Improvement: Filter candidate letters or generate moves only where they can contribute to a word, or explicitly document why all 26 letters per empty cell are generated.
+
+
+10. Code cleanliness and maintainability issues
+Where: Five_By_Five_Game.cpp and Word_Game.cpp.
+Issue: Several comments are unfinished, contain typos, or are placeholders (for example: "changes are happeinng", "use encapsulation here", "do", "do list of valid moves..."). In addition, FiveByFiveBoard::undo_move() clears the cell without checking whether the removed symbol matches the expected player/turn, and WordBoard::is_draw() relies on the flawed is_win() logic.
+Improvement: Remove placeholder comments and keep only clear explanations of intent. Add defensive symbol/turn validation in undo_move() where appropriate, and fix is_draw() after fixing is_win().
+
+
+Summary of Strengths:
+- Both boards properly inherit from bgf::Board<char> without modifying BoardGame_Framework.h.
+- The required virtual functions (update_board, is_win, is_draw, clone, get_valid_moves) are overridden correctly in structure.
+- clone() and undo_move() are implemented, making the boards ready for AI players.
+- Input validation loops in the ConsoleUI classes properly reject non-numeric or out-of-range coordinates.
+
+Summary of Needed Improvements:
+1. Fix the "columns" vs "cols" compilation error in both boards.
+2. Replace the misleading "Smart AI" mapping with a real Minimax AI or relabel it as Random.
+3. Add turn/symbol validation in FiveByFiveBoard::update_board().
+4. Fix win attribution in WordBoard::is_win() so it accounts for the active player and the newly placed piece.
+5. Check reversed directions for words in WordBoard::is_win().
+6. Resolve player symbol mismatch ('1' and '2' vs letters 'A' to 'Z') in Word Tic-Tac-Toe.
+7. Eliminate redundant board scans in the 5x5 terminal checks.
+8. Replace magic numbers with named constants.
+9. Optimize WordBoard::get_valid_moves() to avoid generating all 26 letters per empty cell.
+10. Clean placeholder comments and improve defensive checks in undo_move() and is_draw().
