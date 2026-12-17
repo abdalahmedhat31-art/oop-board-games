@@ -51,6 +51,9 @@
 #include "Diamond.h"
 #include "Four_Game.h"
 #include "Pyramid_Game.h"
+#include "Four_in_a_row.h"
+#include "SUS.h"
+
 
 void play_Memory_Tic_Tac_Toe() {
     auto ui = std::make_shared<MemoryConsoleUI>();
@@ -108,6 +111,26 @@ void play_pyramid() {
     bgf::GameEngine<char> game(board, players, ui);
     game.run();
 }
+
+void play_four_in_a_row() {
+    auto ui = std::make_shared<FourInARowConsoleUI>();
+    auto board = std::make_shared<FourInARowBoard>();
+    auto players = ui->setup_players();
+
+    bgf::GameEngine<char> game{board, players, ui};
+    game.run();
+}
+
+void play_sus() {
+    auto ui = std::make_shared<SUSConsoleUI>();
+    auto board = std::make_shared<SUSBoard>();
+    auto players = ui->setup_players();
+
+    bgf::GameEngine<char> game{board, players, ui};
+    game.run();
+}
+
+
 int main() {
     while (true) {
         std::cout << "\n==============================\n"
@@ -119,6 +142,8 @@ int main() {
             << "4. Diamond Tic-Tac-Toe\n"
             << "5. 4 x 4 Tic-Tac-Toe\n"
             << "6. Pyramid Tic-Tac-Toe\n"
+            << "7. Four-in-a-Row\n"
+            << "8. SUS\n"
             << "0. Exit\n"
             << "Choose a game: ";
 
@@ -151,6 +176,12 @@ int main() {
             break;
         case 6:
             play_pyramid();
+            break;
+        case 7:
+            play_four_in_a_row();
+            break;
+        case 8:
+            play_sus();
             break;
         default:
             std::cout << "Invalid choice. Try again.\n";
