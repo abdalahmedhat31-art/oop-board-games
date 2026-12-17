@@ -1,0 +1,102 @@
+
+==================================================
+GAME 1: SUS (Game #1)
+==================================================
+
+1. Implementation Description
+The SUS game is a 3×3 board game in which Player 1 places only the letter 'S' and Player 2 places only the letter 'U'. Players alternate placing their designated letter on any empty cell. A player earns one point whenever the piece they place completes a horizontal, vertical, or diagonal sequence reading exactly S-U-S. Two such sequences are possible through the same cell in a diagonal line, and the game may award more than one point from a single move. The game ends when all nine cells are filled; the player with the higher score wins, and equal scores produce a draw.
+
+The game was implemented as three classes that extend the provided framework without modifying BoardGame_Framework.h:
+- SUSBoard: Inherits from bgf::Board<char>. Stores the 3×3 grid (initialized with '.' for empty cells), the two scores (score_S, score_U), and the move counter inherited from the framework.
+- SUSMinimaxPlayer: Inherits from bgf::Player<char>. Implements an unbeatable AI using recursive Minimax over cloned board states.
+- SUSConsoleUI: Inherits from bgf::ConsoleUI<char>. Overrides only setup_players() to offer three opponent choices: Human, Smart AI, or the framework's built-in RandomPlayer.
+
+2. Classes and Their Key Responsibilities
+- SUSBoard:
+  Key Members: score_S, score_U, is_sus(), count_sus_through_cell()
+  Responsibility: Encapsulates the rules: validates moves, updates the grid, and tracks SUS sequences.
+
+- SUSMinimaxPlayer:
+  Key Members: minimax(), choose_move(), opponent_symbol()
+  Responsibility: Computes the optimal move by simulating the full game tree on cloned boards.
+
+- SUSConsoleUI:
+  Key Members: setup_players()
+  Responsibility: Creates the two Player objects according to the user's mode choice.
+
+Overridden framework functions in SUSBoard:
+- update_board(): Checks bounds, emptiness, and enforces turn rules (Player 1 places only 'S', Player 2 places only 'U'). It then scores any SUS sequences completed through the placed cell.
+- undo_move(): Clears the cell AND reverses the score change. Essential for Minimax correctness.
+- is_win() / is_draw(): Evaluated only when n_moves == 9 because the score is only final when the board is full.
+- clone(): Returns a std::unique_ptr copy of the board (including current scores) for the AI.
+- get_valid_moves(): Returns all empty cells tagged with the player's symbol.
+
+3. What Was Hard or Special About This Game
+- Scoring is asymmetric and subtle: Unlike X-O, SUS is not decided by placing a line of your own symbols. Only S-U-S counts, and the point belongs to the player who placed the final piece that completed it, regardless of whether that piece was 'S' or 'U'. Player 1 (S) scores by placing the final 'S' at either end of an existing S-U or U-S pair. Player 2 (U) scores by placing 'U' in the middle between two existing 'S' pieces. This required count_sus_through_cell() to test every line passing through the newly placed cell.
+- Minimax requires score-aware undo: undo_move() must reverse the score as well as the board cell. If the score is not decremented on undo, the AI's simulation becomes corrupted after the first explored branch. This bug does not appear in X-O and had to be handled explicitly.
+- Symbol enforcement: The framework does not automatically restrict a player to one symbol. update_board() must verify that the symbol matches whose turn it is (n_moves % 2), otherwise a human could cheat by placing the opponent's letter.
+- Terminal state: is_win() returning true after a single move would end the game prematurely. The winning condition is only checked when the board is full (n_moves == 9).
+
+4. How OOP Principles Were Applied
+- Inheritance: SUSBoard extends bgf::Board<char>, SUSMinimaxPlayer extends bgf::Player<char>, and SUSConsoleUI extends bgf::ConsoleUI<char>. All game-specific behavior is added without editing BoardGame_Framework.h.
+- Polymorphism: The unmodified GameEngine<char> calls update_board(), is_win(), and choose_move() through base-class pointers. The engine has no idea it is running SUS; it dispatches dynamically to the SUS overrides.
+- Encapsulation: All board state (score_S, score_U) and helper logic (is_sus, count_sus_through_cell) is private. The UI and engine communicate with the board only through its public overridden interface.
+- Abstraction: The AI does not know the board is 3×3 or that the game is SUS; it only calls clone(), get_valid_moves(), update_board(), and undo_move() through the abstract Board<char> interface.
+- Open/Closed Principle: The engine and framework were closed for modification but open for extension: SUS was added purely by subclassing.
+
+5. Screenshots
+[Insert Screenshot 1: SUS Human vs Human final score]
+[Insert Screenshot 2: SUS Human vs Smart AI]
+[Insert Screenshot 3: SUS menu with opponent choices]
+
+
+==================================================
+GAME 2: FOUR-IN-A-ROW (Game #2)
+==================================================
+
+1. Implementation Description
+Four-in-a-row is a 6×7 grid game inspired by Connect Four. Players take turns placing their mark ('X' or 'O') into a chosen column. Gravity determines the row: the piece always falls to the lowest empty cell in that column. A full column cannot be used. The first player to align four of their own marks horizontally, vertically, or diagonally wins; if the board fills without a winner, the game is a draw.
+
+The implementation consists of three classes:
+- FourInARowBoard: Inherits from bgf::Board<char>. Manages the 6×7 grid and the gravity rule.
+- FourInARowMinimaxPlayer: Inherits from bgf::Player<char>. Implements a depth-limited Minimax AI with a static board evaluation heuristic.
+- FourInARowConsoleUI: Inherits from bgf::ConsoleUI<char>. Overrides setup_players() and get_human_move().
+
+2. Classes and Their Key Responsibilities
+- FourInARowBoard:
+  Key Members: get_lowest_empty_row(), evaluate_window()
+  Responsibility: Enforces gravity, validates column moves, detects 4-in-a-row in all four directions, and reports a draw at 42 moves.
+
+- FourInARowMinimaxPlayer:
+  Key Members: minimax(), evaluate_board()
+  Responsibility: Searches the game tree to a fixed depth and picks the move with the best heuristic outcome.
+
+- FourInARowConsoleUI:
+  Key Members: setup_players(), get_human_move()
+  Responsibility: Asks only for a column number (0–6) since gravity decides the row.
+
+Overridden framework functions in FourInARowBoard:
+- update_board(): Takes only the column from the Move, finds the lowest empty row via get_lowest_empty_row(), and places the symbol there. Returns false if the column is full.
+- undo_move(): Scans the column from the top and clears the highest occupied cell (the last piece that fell in), correctly reversing gravity.
+- is_win(): Scans every cell and tests four directions for four consecutive matching symbols.
+- is_draw(): Returns true when n_moves == 42 and no one has won.
+- clone(): Creates a deep copy of the board for the AI's simulation.
+- get_valid_moves(): Returns one move per non-full column, with the computed destination row already filled in.
+
+3. What Was Hard or Special About This Game
+- Gravity breaks the standard move model: In X-O the player specifies both row and column. In Four-in-a-row the player specifies only a column, and the board must compute the row. update_board() must ignore the row passed in the Move and derive it internally. undo_move() must find the topmost occupied cell in the column, not the same cell the caller originally passed, because the caller's Move was created before the piece fell.
+- get_valid_moves() is not simply "all empty cells": Because a player can only choose a column, and only one row per column is actually playable (the lowest empty one), get_valid_moves() had to return at most 7 moves, one per non-full column. If implemented naively, the RandomPlayer and AI would generate illegal moves.
+- Game tree is too large for plain Minimax: A 6×7 board with branching factor 7 and up to 42 plies would require billions of nodes. The AI had to be redesigned using:
+  1. Depth limit: recursion stops at a fixed depth (5 plies).
+  2. Heuristic evaluation: at the cutoff, evaluate_board() scans every 4-cell window in all four directions and scores it (large positive for AI's own 4/3/2-in-a-row, large negative for opponent's 3-in-a-row to block threats).
+  This differs from X-O Minimax, which searches the entire tree because a 3×3 board only has 9 cells.
+- Windows-based evaluation: The heuristic must score overlapping 4-cell windows across the whole board. Getting offsets right for horizontal, vertical, and both diagonals took careful indexing; getting the sign convention wrong makes the AI help the opponent win.
+- Win detection on a non-square board: The 6×7 grid needs bounds checks for right, down, down-right, and down-left from every cell, with careful c - 3 >= 0 checks to avoid out-of-range reads.
+
+4. How OOP Principles Were Applied
+- Inheritance: FourInARowBoard extends bgf::Board<char>, FourInARowMinimaxPlayer extends bgf::Player<char>, and FourInARowConsoleUI extends bgf::ConsoleUI<char>. The framework header was never modified.
+- Polymorphism: The unmodified GameEngine<char> runs Four-in-a-row without any change, calling update_board(), is_win(), get_valid_moves(), and choose_move() through the base-class interface.
+- Encapsulation: The gravity rule is hidden inside FourInARowBoard. Neither UI nor engine knows that a piece falls to the lowest row. The AI's depth limit and heuristic are hidden inside FourInARowMinimaxPlayer.
+- Abstraction: The AI never references the 6×7 size or gravity rule directly; it works only through the abstract Board<char> interface.
+- Partial overriding / reuse: The UI reuses the framework's display_board_matrix() unchanged and overrides only get_human_move() and setup_players().
+- Open/Closed Principle: The framework is closed for modification and open for extension: Four-in-a-row was added purely by subclassing, and GameEngine runs it without knowing what it is.
